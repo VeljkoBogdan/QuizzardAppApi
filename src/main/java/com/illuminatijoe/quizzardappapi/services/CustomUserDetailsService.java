@@ -3,7 +3,6 @@ package com.illuminatijoe.quizzardappapi.services;
 import com.illuminatijoe.quizzardappapi.domain.User;
 import com.illuminatijoe.quizzardappapi.repositories.UserRepository;
 import java.util.ArrayList;
-
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
