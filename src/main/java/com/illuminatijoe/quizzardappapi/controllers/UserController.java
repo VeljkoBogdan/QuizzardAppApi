@@ -33,10 +33,8 @@ public class UserController {
     @PutMapping("/users/{id}")
     public ResponseEntity<?> update(
             @RequestBody User updatedUser, @PathVariable Long id, Authentication auth) {
-        User currentUser = (User) auth.getPrincipal();
-        if (currentUser != null && !currentUser.getId().equals(id)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+        User currentUser = repository.findByUsername(auth.getName()).orElseThrow();
+        if (!currentUser.getId().equals(id)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         return repository
                 .findById(id)
@@ -52,10 +50,8 @@ public class UserController {
 
     @DeleteMapping("/users/{id}")
     public ResponseEntity<?> delete(@PathVariable Long id, Authentication auth) {
-        User currentUser = (User) auth.getPrincipal();
-        if (currentUser != null && !currentUser.getId().equals(id)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+        User currentUser = repository.findByUsername(auth.getName()).orElseThrow();
+        if (!currentUser.getId().equals(id)) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         repository.deleteById(id);
         return ResponseEntity.ok("Deleted successfully");
