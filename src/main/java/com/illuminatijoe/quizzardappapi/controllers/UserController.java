@@ -1,8 +1,8 @@
 package com.illuminatijoe.quizzardappapi.controllers;
 
 import com.illuminatijoe.quizzardappapi.domain.User;
+import com.illuminatijoe.quizzardappapi.domain.dtos.UserDto;
 import com.illuminatijoe.quizzardappapi.repositories.UserRepository;
-import com.illuminatijoe.quizzardappapi.repositories.dtos.UserDto;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

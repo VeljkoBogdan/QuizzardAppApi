@@ -1,4 +1,4 @@
-package com.illuminatijoe.quizzardappapi.repositories.dtos;
+package com.illuminatijoe.quizzardappapi.domain.dtos;
 
 import com.illuminatijoe.quizzardappapi.domain.User;
 
