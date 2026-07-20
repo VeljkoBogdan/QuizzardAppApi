@@ -24,18 +24,16 @@ public class FlashcardSetController {
 
     @GetMapping("/flashcard_sets")
     ResponseEntity<List<FlashcardSetDto>> getAllByUserId(Authentication auth) {
-        User currentUser = userRepository.findByUsername(auth.getName()).orElseThrow();
         return ResponseEntity.ok(
-                repository.findByUserId(currentUser.getId()).stream()
+                repository.findByUserUsername(auth.getName()).stream()
                         .map(FlashcardSetDto::fromEntity)
                         .toList());
     }
 
     @GetMapping("/flashcard_sets/{set_id}")
     ResponseEntity<?> getOne(@PathVariable Long set_id, Authentication auth) {
-        User currentUser = userRepository.findByUsername(auth.getName()).orElseThrow();
         return ResponseEntity.ok(
-                repository.findByIdAndUserId(set_id, currentUser.getId()).stream()
+                repository.findByIdAndUserUsername(set_id, auth.getName()).stream()
                         .map(FlashcardSetDto::fromEntity)
                         .toList());
     }
@@ -73,10 +71,8 @@ public class FlashcardSetController {
             @PathVariable Long id,
             @RequestBody UpdateFlashcardSetRequest updateRequest,
             Authentication auth) {
-        User currentUser = userRepository.findByUsername(auth.getName()).orElseThrow();
-
         return repository
-                .findByIdAndUserId(id, currentUser.getId())
+                .findByIdAndUserUsername(id, auth.getName())
                 .map(
                         existingSet -> {
                             existingSet.setTitle(updateRequest.title());
@@ -106,10 +102,8 @@ public class FlashcardSetController {
 
     @DeleteMapping("/flashcard_sets/{id}")
     ResponseEntity<?> delete(@PathVariable Long id, Authentication auth) {
-        User currentUser = userRepository.findByUsername(auth.getName()).orElseThrow();
-
         return repository
-                .findByIdAndUserId(id, currentUser.getId())
+                .findByIdAndUserUsername(id, auth.getName())
                 .map(
                         set -> {
                             repository.delete(set);
@@ -120,10 +114,8 @@ public class FlashcardSetController {
 
     @GetMapping("/flashcard_sets/{id}/flashcards")
     ResponseEntity<List<FlashcardDto>> getFlashcards(@PathVariable Long id, Authentication auth) {
-        User currentUser = userRepository.findByUsername(auth.getName()).orElseThrow();
-
         return repository
-                .findByIdAndUserId(id, currentUser.getId())
+                .findByIdAndUserUsername(id, auth.getName())
                 .map(
                         set -> {
                             List<FlashcardDto> flashcardDtos =
