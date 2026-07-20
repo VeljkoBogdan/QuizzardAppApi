@@ -4,6 +4,7 @@ import com.illuminatijoe.quizzardappapi.domain.Flashcard;
 import com.illuminatijoe.quizzardappapi.domain.FlashcardSet;
 import com.illuminatijoe.quizzardappapi.domain.User;
 import com.illuminatijoe.quizzardappapi.domain.dtos.CreateFlashcardSetRequest;
+import com.illuminatijoe.quizzardappapi.domain.dtos.FlashcardDto;
 import com.illuminatijoe.quizzardappapi.domain.dtos.FlashcardSetDto;
 import com.illuminatijoe.quizzardappapi.domain.dtos.UpdateFlashcardSetRequest;
 import com.illuminatijoe.quizzardappapi.repositories.FlashcardSetRepository;
@@ -113,6 +114,23 @@ public class FlashcardSetController {
                         set -> {
                             repository.delete(set);
                             return ResponseEntity.noContent().build();
+                        })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/flashcard_sets/{id}/flashcards")
+    ResponseEntity<List<FlashcardDto>> getFlashcards(@PathVariable Long id, Authentication auth) {
+        User currentUser = userRepository.findByUsername(auth.getName()).orElseThrow();
+
+        return repository
+                .findByIdAndUserId(id, currentUser.getId())
+                .map(
+                        set -> {
+                            List<FlashcardDto> flashcardDtos =
+                                    set.getFlashcards().stream()
+                                            .map(FlashcardDto::fromEntity)
+                                            .toList();
+                            return ResponseEntity.ok(flashcardDtos);
                         })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
