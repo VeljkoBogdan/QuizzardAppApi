@@ -31,11 +31,11 @@ public class FlashcardSetController {
     }
 
     @GetMapping("/flashcard_sets/{set_id}")
-    ResponseEntity<?> getOne(@PathVariable Long set_id, Authentication auth) {
-        return ResponseEntity.ok(
-                repository.findByIdAndUserUsername(set_id, auth.getName()).stream()
-                        .map(FlashcardSetDto::fromEntity)
-                        .toList());
+    ResponseEntity<FlashcardSetDto> getOne(@PathVariable Long set_id, Authentication auth) {
+        return repository.findByIdAndUserUsername(set_id, auth.getName())
+                .map(FlashcardSetDto::fromEntity)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping("/flashcard_sets")
