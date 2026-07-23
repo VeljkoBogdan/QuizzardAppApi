@@ -7,6 +7,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ExamRepository extends JpaRepository<Exam, Long> {
-    List<Exam> getAllFromUserUsername(String username);
-    Optional<Exam> getFromIdAndUserUsername(Long examId, String username);
+    List<Exam> findByUserUsername(String username);
+    Optional<Exam> findByIdAndUserUsername(Long examId, String username);
 }
