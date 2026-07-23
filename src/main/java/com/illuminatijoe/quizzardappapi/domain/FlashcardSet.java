@@ -1,5 +1,6 @@
 package com.illuminatijoe.quizzardappapi.domain;
 
+import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,13 +16,15 @@ public class FlashcardSet {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String title, description;
+    private String title;
+    @Nullable
+    private String description;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
 
-    @OneToMany(mappedBy = "flashcard_set", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "flashcardSet", cascade = CascadeType.ALL, orphanRemoval = true)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     @Builder.Default
