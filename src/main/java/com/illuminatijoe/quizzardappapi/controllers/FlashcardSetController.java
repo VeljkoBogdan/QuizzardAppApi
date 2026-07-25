@@ -9,6 +9,7 @@ import com.illuminatijoe.quizzardappapi.domain.dtos.FlashcardSetDto;
 import com.illuminatijoe.quizzardappapi.domain.dtos.UpdateFlashcardSetRequest;
 import com.illuminatijoe.quizzardappapi.repositories.FlashcardSetRepository;
 import com.illuminatijoe.quizzardappapi.repositories.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -32,7 +33,8 @@ public class FlashcardSetController {
 
     @GetMapping("/flashcard_sets/{set_id}")
     ResponseEntity<FlashcardSetDto> getOne(@PathVariable Long set_id, Authentication auth) {
-        return repository.findByIdAndUserUsername(set_id, auth.getName())
+        return repository
+                .findByIdAndUserUsername(set_id, auth.getName())
                 .map(FlashcardSetDto::fromEntity)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -102,14 +104,12 @@ public class FlashcardSetController {
 
     @DeleteMapping("/flashcard_sets/{id}")
     ResponseEntity<?> delete(@PathVariable Long id, Authentication auth) {
-        return repository
-                .findByIdAndUserUsername(id, auth.getName())
-                .map(
-                        set -> {
-                            repository.delete(set);
-                            return ResponseEntity.noContent().build();
-                        })
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        FlashcardSet flashcardSet =
+                repository
+                        .findByIdAndUserUsername(id, auth.getName())
+                        .orElseThrow(EntityNotFoundException::new);
+        repository.delete(flashcardSet);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/flashcard_sets/{id}/flashcards")
