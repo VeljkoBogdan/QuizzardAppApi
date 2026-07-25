@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class NoteController {
-    @Autowired NoteRepository repository;
+    @Autowired
+    NoteRepository repository;
 
     @GetMapping("/notes/{id}")
     public ResponseEntity<List<Note>> getAllByUserId(@PathVariable Long userId) {

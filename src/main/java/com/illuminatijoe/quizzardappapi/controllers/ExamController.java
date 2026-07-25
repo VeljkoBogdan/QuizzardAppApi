@@ -20,15 +20,17 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/users")
 public class ExamController {
-    @Autowired ExamRepository examRepository;
-    @Autowired UserRepository userRepository;
+    @Autowired
+    ExamRepository examRepository;
+
+    @Autowired
+    UserRepository userRepository;
 
     @GetMapping("/exams")
     ResponseEntity<List<ExamDto>> getAllFromUser(Authentication auth) {
-        return ResponseEntity.ok(
-                examRepository.findByUserUsername(auth.getName()).stream()
-                        .map(ExamDto::fromEntity)
-                        .toList());
+        return ResponseEntity.ok(examRepository.findByUserUsername(auth.getName()).stream()
+                .map(ExamDto::fromEntity)
+                .toList());
     }
 
     @GetMapping("/exams/{id}")
@@ -44,85 +46,64 @@ public class ExamController {
     ResponseEntity<?> add(@RequestBody CreateExamRequest request, Authentication auth) {
         User currentUser = userRepository.findByUsername(auth.getName()).orElseThrow();
 
-        Exam exam =
-                Exam.builder()
-                        .title(request.title())
-                        .description(request.description())
-                        .user(currentUser)
-                        .build();
+        Exam exam = Exam.builder()
+                .title(request.title())
+                .description(request.description())
+                .user(currentUser)
+                .build();
 
         if (request.examQuestionRequests() != null) {
-            request.examQuestionRequests()
-                    .forEach(
-                            createExamQuestionRequest -> {
-                                ExamQuestion examQuestion =
-                                        ExamQuestion.builder()
-                                                .question(createExamQuestionRequest.question())
-                                                .answer(createExamQuestionRequest.answer())
-                                                .build();
-                                exam.addExamQuestion(examQuestion);
-                            });
+            request.examQuestionRequests().forEach(createExamQuestionRequest -> {
+                ExamQuestion examQuestion = ExamQuestion.builder()
+                        .question(createExamQuestionRequest.question())
+                        .answer(createExamQuestionRequest.answer())
+                        .build();
+                exam.addExamQuestion(examQuestion);
+            });
         }
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ExamDto.fromEntity(examRepository.save(exam)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ExamDto.fromEntity(examRepository.save(exam)));
     }
 
     @PutMapping("/exams/{id}")
-    ResponseEntity<?> update(
-            @RequestBody UpdateExamRequest updateRequest,
-            @PathVariable Long id,
-            Authentication auth) {
+    ResponseEntity<?> update(@RequestBody UpdateExamRequest updateRequest, @PathVariable Long id, Authentication auth) {
         return examRepository
                 .findByIdAndUserUsername(id, auth.getName())
-                .map(
-                        existingExam -> {
-                            existingExam.setTitle(updateRequest.title());
-                            existingExam.setDescription(updateRequest.description());
+                .map(existingExam -> {
+                    existingExam.setTitle(updateRequest.title());
+                    existingExam.setDescription(updateRequest.description());
 
-                            existingExam.getExamQuestions().clear();
-                            if (updateRequest.examQuestions() != null) {
-                                updateRequest
-                                        .examQuestions()
-                                        .forEach(
-                                                examQuestionRequest -> {
-                                                    ExamQuestion examQuestion =
-                                                            ExamQuestion.builder()
-                                                                    .question(
-                                                                            examQuestionRequest
-                                                                                    .question())
-                                                                    .answer(
-                                                                            examQuestionRequest
-                                                                                    .answer())
-                                                                    .build();
-                                                    existingExam.addExamQuestion(examQuestion);
-                                                });
-                            }
+                    existingExam.getExamQuestions().clear();
+                    if (updateRequest.examQuestions() != null) {
+                        updateRequest.examQuestions().forEach(examQuestionRequest -> {
+                            ExamQuestion examQuestion = ExamQuestion.builder()
+                                    .question(examQuestionRequest.question())
+                                    .answer(examQuestionRequest.answer())
+                                    .build();
+                            existingExam.addExamQuestion(examQuestion);
+                        });
+                    }
 
-                            Exam savedExam = examRepository.save(existingExam);
-                            return ResponseEntity.ok(ExamDto.fromEntity(savedExam));
-                        })
+                    Exam savedExam = examRepository.save(existingExam);
+                    return ResponseEntity.ok(ExamDto.fromEntity(savedExam));
+                })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/exams/{id}")
     ResponseEntity<?> delete(@PathVariable Long id, Authentication auth) {
         Exam exam =
-                examRepository
-                        .findByIdAndUserUsername(id, auth.getName())
-                        .orElseThrow(EntityNotFoundException::new);
+                examRepository.findByIdAndUserUsername(id, auth.getName()).orElseThrow(EntityNotFoundException::new);
         examRepository.delete(exam);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/exams/{id}/exam_questions")
-    ResponseEntity<List<ExamQuestionDto>> getExamQuestions(
-            @PathVariable Long id, Authentication auth) {
+    ResponseEntity<List<ExamQuestionDto>> getExamQuestions(@PathVariable Long id, Authentication auth) {
         Exam exam =
-                examRepository
-                        .findByIdAndUserUsername(id, auth.getName())
-                        .orElseThrow(EntityNotFoundException::new);
-        return ResponseEntity.ok(
-                exam.getExamQuestions().stream().map(ExamQuestionDto::fromEntity).toList());
+                examRepository.findByIdAndUserUsername(id, auth.getName()).orElseThrow(EntityNotFoundException::new);
+        return ResponseEntity.ok(exam.getExamQuestions().stream()
+                .map(ExamQuestionDto::fromEntity)
+                .toList());
     }
 }

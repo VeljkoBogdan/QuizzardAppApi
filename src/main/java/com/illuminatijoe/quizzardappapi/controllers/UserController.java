@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api")
 public class UserController {
-    @Autowired private UserRepository repository;
+    @Autowired
+    private UserRepository repository;
 
     @GetMapping("/users")
     public ResponseEntity<List<UserDto>> getAll() {
-        List<UserDto> users = repository.findAll().stream().map(UserDto::fromEntity).toList();
+        List<UserDto> users =
+                repository.findAll().stream().map(UserDto::fromEntity).toList();
         return ResponseEntity.ok(users);
     }
 
@@ -31,21 +33,19 @@ public class UserController {
     }
 
     @PutMapping("/users/{id}")
-    public ResponseEntity<?> update(
-            @RequestBody User updatedUser, @PathVariable Long id, Authentication auth) {
+    public ResponseEntity<?> update(@RequestBody User updatedUser, @PathVariable Long id, Authentication auth) {
         User currentUser = repository.findByUsername(auth.getName()).orElseThrow();
         if (!currentUser.getId().equals(id))
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 
         return repository
                 .findById(id)
-                .map(
-                        existingUser -> {
-                            existingUser.setFirstName(updatedUser.getFirstName());
-                            existingUser.setLastName(updatedUser.getLastName());
-                            User saved = repository.save(existingUser);
-                            return ResponseEntity.ok(saved);
-                        })
+                .map(existingUser -> {
+                    existingUser.setFirstName(updatedUser.getFirstName());
+                    existingUser.setLastName(updatedUser.getLastName());
+                    User saved = repository.save(existingUser);
+                    return ResponseEntity.ok(saved);
+                })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 

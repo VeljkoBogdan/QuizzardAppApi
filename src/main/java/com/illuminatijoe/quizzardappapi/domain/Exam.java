@@ -17,7 +17,9 @@ public class Exam {
     private Long id;
 
     private String title;
-    @Nullable private String description;
+
+    @Nullable
+    private String description;
 
     @ManyToOne
     @JoinColumn(name = "user_id")

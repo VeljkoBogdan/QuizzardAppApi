@@ -13,10 +13,9 @@ import org.springframework.stereotype.Service;
 public class JwtUtil {
     private final int TOKEN_EXPIRATION_TIME = 1000 * 60 * 60 * 10;
 
-    private final SecretKey SECRET_KEY =
-            Keys.hmacShaKeyFor(
-                    "I really really love automation games! Something about solving complex tasks in them always fascinates me"
-                            .getBytes());
+    private final SecretKey SECRET_KEY = Keys.hmacShaKeyFor(
+            "I really really love automation games! Something about solving complex tasks in them always fascinates me"
+                    .getBytes());
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -27,8 +26,11 @@ public class JwtUtil {
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
-        final Claims claims =
-                Jwts.parser().verifyWith(SECRET_KEY).build().parseSignedClaims(token).getPayload();
+        final Claims claims = Jwts.parser()
+                .verifyWith(SECRET_KEY)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
         return claimsResolver.apply(claims);
     }
 

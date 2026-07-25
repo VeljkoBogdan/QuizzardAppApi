@@ -49,6 +49,6 @@ spotless {
         importOrder()
         removeUnusedImports()
         cleanthat()
-        googleJavaFormat().skipJavadocFormatting().aosp()
+        palantirJavaFormat()
     }
 }

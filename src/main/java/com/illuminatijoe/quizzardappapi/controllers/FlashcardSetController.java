@@ -20,15 +20,17 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/users")
 public class FlashcardSetController {
-    @Autowired FlashcardSetRepository repository;
-    @Autowired UserRepository userRepository;
+    @Autowired
+    FlashcardSetRepository repository;
+
+    @Autowired
+    UserRepository userRepository;
 
     @GetMapping("/flashcard_sets")
     ResponseEntity<List<FlashcardSetDto>> getAllByUserId(Authentication auth) {
-        return ResponseEntity.ok(
-                repository.findByUserUsername(auth.getName()).stream()
-                        .map(FlashcardSetDto::fromEntity)
-                        .toList());
+        return ResponseEntity.ok(repository.findByUserUsername(auth.getName()).stream()
+                .map(FlashcardSetDto::fromEntity)
+                .toList());
     }
 
     @GetMapping("/flashcard_sets/{set_id}")
@@ -44,24 +46,20 @@ public class FlashcardSetController {
     ResponseEntity<?> add(@RequestBody CreateFlashcardSetRequest request, Authentication auth) {
         User currentUser = userRepository.findByUsername(auth.getName()).orElseThrow();
 
-        FlashcardSet flashcardSet =
-                FlashcardSet.builder()
-                        .title(request.title())
-                        .description(request.description())
-                        .user(currentUser)
-                        .build();
+        FlashcardSet flashcardSet = FlashcardSet.builder()
+                .title(request.title())
+                .description(request.description())
+                .user(currentUser)
+                .build();
 
         if (request.flashcards() != null) {
-            request.flashcards()
-                    .forEach(
-                            cardRequest -> {
-                                Flashcard flashcard =
-                                        Flashcard.builder()
-                                                .term(cardRequest.term())
-                                                .definition(cardRequest.definition())
-                                                .build();
-                                flashcardSet.addFlashcard(flashcard);
-                            });
+            request.flashcards().forEach(cardRequest -> {
+                Flashcard flashcard = Flashcard.builder()
+                        .term(cardRequest.term())
+                        .definition(cardRequest.definition())
+                        .build();
+                flashcardSet.addFlashcard(flashcard);
+            });
         }
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -70,44 +68,33 @@ public class FlashcardSetController {
 
     @PutMapping("/flashcard_sets/{id}")
     ResponseEntity<?> update(
-            @PathVariable Long id,
-            @RequestBody UpdateFlashcardSetRequest updateRequest,
-            Authentication auth) {
+            @PathVariable Long id, @RequestBody UpdateFlashcardSetRequest updateRequest, Authentication auth) {
         return repository
                 .findByIdAndUserUsername(id, auth.getName())
-                .map(
-                        existingSet -> {
-                            existingSet.setTitle(updateRequest.title());
-                            existingSet.setDescription(updateRequest.description());
+                .map(existingSet -> {
+                    existingSet.setTitle(updateRequest.title());
+                    existingSet.setDescription(updateRequest.description());
 
-                            existingSet.getFlashcards().clear();
-                            if (updateRequest.flashcards() != null) {
-                                updateRequest
-                                        .flashcards()
-                                        .forEach(
-                                                flashcardRequest -> {
-                                                    Flashcard flashcard =
-                                                            Flashcard.builder()
-                                                                    .term(flashcardRequest.term())
-                                                                    .definition(
-                                                                            flashcardRequest
-                                                                                    .definition())
-                                                                    .build();
-                                                    existingSet.addFlashcard(flashcard);
-                                                });
-                            }
-                            FlashcardSet saved = repository.save(existingSet);
-                            return ResponseEntity.ok(FlashcardSetDto.fromEntity(saved));
-                        })
+                    existingSet.getFlashcards().clear();
+                    if (updateRequest.flashcards() != null) {
+                        updateRequest.flashcards().forEach(flashcardRequest -> {
+                            Flashcard flashcard = Flashcard.builder()
+                                    .term(flashcardRequest.term())
+                                    .definition(flashcardRequest.definition())
+                                    .build();
+                            existingSet.addFlashcard(flashcard);
+                        });
+                    }
+                    FlashcardSet saved = repository.save(existingSet);
+                    return ResponseEntity.ok(FlashcardSetDto.fromEntity(saved));
+                })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/flashcard_sets/{id}")
     ResponseEntity<?> delete(@PathVariable Long id, Authentication auth) {
         FlashcardSet flashcardSet =
-                repository
-                        .findByIdAndUserUsername(id, auth.getName())
-                        .orElseThrow(EntityNotFoundException::new);
+                repository.findByIdAndUserUsername(id, auth.getName()).orElseThrow(EntityNotFoundException::new);
         repository.delete(flashcardSet);
         return ResponseEntity.noContent().build();
     }
@@ -116,14 +103,12 @@ public class FlashcardSetController {
     ResponseEntity<List<FlashcardDto>> getFlashcards(@PathVariable Long id, Authentication auth) {
         return repository
                 .findByIdAndUserUsername(id, auth.getName())
-                .map(
-                        set -> {
-                            List<FlashcardDto> flashcardDtos =
-                                    set.getFlashcards().stream()
-                                            .map(FlashcardDto::fromEntity)
-                                            .toList();
-                            return ResponseEntity.ok(flashcardDtos);
-                        })
+                .map(set -> {
+                    List<FlashcardDto> flashcardDtos = set.getFlashcards().stream()
+                            .map(FlashcardDto::fromEntity)
+                            .toList();
+                    return ResponseEntity.ok(flashcardDtos);
+                })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }
